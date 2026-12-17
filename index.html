@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AR: Ананас и Спанчбоб</title>
+<script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
+<script src="https://raw.githack.com/AR-js-org/AR.js/3.4.5/aframe/build/aframe-ar.js"></script>
+<style>
+  #hint{position:fixed;top:8px;left:8px;right:8px;z-index:10;padding:8px 12px;background:#000a;color:#fff;font:14px sans-serif;border-radius:8px;text-align:center}
+</style>
+</head>
+<body style="margin:0;overflow:hidden">
+<div id="hint">Наведи камеру на маркер Hiro (найди в поиске «Hiro marker AR.js»)</div>
+<a-scene embedded arjs="sourceType: webcam; debugUIEnabled: false; detectionMode: mono_and_matrix; matrixCodeType: 3x3;" vr-mode-ui="enabled: false" renderer="logarithmicDepthBuffer: true; alpha: true">
+  <a-marker preset="hiro">
+
+    <!-- ===== АНАНАС (дом) ===== -->
+    <a-entity position="-0.9 0 0">
+      <a-sphere position="0 0.7 0" radius="0.5" scale="1 1.45 1" color="#f5a623"></a-sphere>
+      <!-- узор ромбиками -->
+      <a-box position="0.18 0.5 0.45" rotation="0 0 45" width="0.12" height="0.12" depth="0.02" color="#c77d0a"></a-box>
+      <a-box position="-0.2 0.9 0.42" rotation="0 0 45" width="0.12" height="0.12" depth="0.02" color="#c77d0a"></a-box>
+      <a-box position="0.22 1.0 0.38" rotation="0 0 45" width="0.12" height="0.12" depth="0.02" color="#c77d0a"></a-box>
+      <!-- дверь и окно -->
+      <a-cylinder position="0 0.3 0.47" radius="0.12" height="0.4" color="#7a4a1d" rotation="90 0 0" scale="1 0.1 1"></a-cylinder>
+      <a-circle position="0 0.95 0.5" radius="0.1" color="#8fd3ff"></a-circle>
+      <!-- листья -->
+      <a-cone position="0 1.55 0" radius-bottom="0.12" radius-top="0" height="0.6" color="#2e9e3a"></a-cone>
+      <a-cone position="-0.14 1.45 0" rotation="0 0 25" radius-bottom="0.1" radius-top="0" height="0.5" color="#38b348"></a-cone>
+      <a-cone position="0.14 1.45 0" rotation="0 0 -25" radius-bottom="0.1" radius-top="0" height="0.5" color="#38b348"></a-cone>
+      <a-cone position="0 1.45 0.12" rotation="25 0 0" radius-bottom="0.1" radius-top="0" height="0.5" color="#2e9e3a"></a-cone>
+      <a-cone position="0 1.45 -0.12" rotation="-25 0 0" radius-bottom="0.1" radius-top="0" height="0.5" color="#2e9e3a"></a-cone>
+    </a-entity>
+
+    <!-- ===== СПАНЧБОБ ===== -->
+    <a-entity position="0.6 0 0" animation="property: rotation; to: 0 10 0; dir: alternate; dur: 1200; loop: true; easing: easeInOutSine">
+      <!-- тело -->
+      <a-box position="0 0.75 0" width="0.7" height="0.6" depth="0.3" color="#ffe629"></a-box>
+      <!-- рубашка и штаны -->
+      <a-box position="0 0.48 0.01" width="0.72" height="0.06" depth="0.32" color="#ffffff"></a-box>
+      <a-box position="0 0.38 0.01" width="0.72" height="0.14" depth="0.32" color="#8b5a2b"></a-box>
+      <!-- галстук -->
+      <a-triangle position="0 0.45 0.17" rotation="0 0 180" scale="0.08 0.14 1" color="#d62828"></a-triangle>
+      <!-- глаза -->
+      <a-sphere position="-0.14 0.92 0.15" radius="0.12" color="#fff"></a-sphere>
+      <a-sphere position="0.14 0.92 0.15" radius="0.12" color="#fff"></a-sphere>
+      <a-sphere position="-0.14 0.92 0.26" radius="0.045" color="#2a7de1"></a-sphere>
+      <a-sphere position="0.14 0.92 0.26" radius="0.045" color="#2a7de1"></a-sphere>
+      <a-sphere position="-0.14 0.92 0.30" radius="0.02" color="#000"></a-sphere>
+      <a-sphere position="0.14 0.92 0.30" radius="0.02" color="#000"></a-sphere>
+      <!-- нос -->
+      <a-cylinder position="0 0.8 0.22" rotation="90 0 0" radius="0.03" height="0.12" color="#ffe629"></a-cylinder>
+      <!-- рот-улыбка -->
+      <a-torus position="0 0.72 0.152" rotation="0 0 180" radius="0.12" radius-tubular="0.012" arc="180" color="#7a1f1f"></a-torus>
+      <!-- зубы -->
+      <a-box position="-0.03 0.66 0.155" width="0.05" height="0.05" depth="0.01" color="#fff"></a-box>
+      <a-box position="0.03 0.66 0.155" width="0.05" height="0.05" depth="0.01" color="#fff"></a-box>
+      <!-- щёки -->
+      <a-circle position="-0.25 0.74 0.152" radius="0.04" color="#ff9f43"></a-circle>
+      <a-circle position="0.25 0.74 0.152" radius="0.04" color="#ff9f43"></a-circle>
+      <!-- руки -->
+      <a-cylinder position="-0.45 0.6 0" rotation="0 0 25" radius="0.025" height="0.3" color="#ffe629"></a-cylinder>
+      <a-cylinder position="0.45 0.6 0" rotation="0 0 -25" radius="0.025" height="0.3" color="#ffe629"></a-cylinder>
+      <!-- ноги -->
+      <a-cylinder position="-0.15 0.15 0" radius="0.025" height="0.3" color="#ffe629"></a-cylinder>
+      <a-cylinder position="0.15 0.15 0" radius="0.025" height="0.3" color="#ffe629"></a-cylinder>
+      <!-- ботинки -->
+      <a-box position="-0.15 0.02 0.05" width="0.14" height="0.05" depth="0.2" color="#222"></a-box>
+      <a-box position="0.15 0.02 0.05" width="0.14" height="0.05" depth="0.2" color="#222"></a-box>
+    </a-entity>
+
+  </a-marker>
+  <a-entity camera></a-entity>
+</a-scene>
+</body>
+</html>
