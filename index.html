@@ -3,16 +3,147 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AR: Ананас и Пори</title>
-<script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
-<script src="https://raw.githack.com/AR-js-org/AR.js/3.4.5/aframe/build/aframe-ar.js"></script>
+<title>Ананас и Пори — 3D и AR</title>
 <style>
-  #hint{position:fixed;top:8px;left:8px;right:8px;z-index:10;padding:8px 12px;background:#000a;color:#fff;font:14px sans-serif;border-radius:8px;text-align:center}
+  body{margin:0;overflow:hidden;background:linear-gradient(#7fd3f5,#1b6fa8);font-family:sans-serif}
+  #ui{position:fixed;left:0;right:0;bottom:12px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;z-index:2}
+  button{border:0;border-radius:20px;padding:10px 16px;font-size:15px;background:#fff;color:#114;box-shadow:0 2px 6px #0004;cursor:pointer}
+  button.on{background:#ffb703}
+  #tip{position:fixed;top:10px;left:0;right:0;text-align:center;color:#fff;text-shadow:0 1px 3px #0008;font-size:14px}
+  #arbtn{background:#ff006e;color:#fff;font-weight:bold}
+  #hint{position:fixed;top:8px;left:8px;right:60px;z-index:10;padding:8px 12px;background:#000a;color:#fff;font:14px sans-serif;border-radius:8px;text-align:center}
+  #back{position:fixed;top:8px;right:8px;z-index:11;padding:8px 12px;border-radius:8px}
 </style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
 </head>
-<body style="margin:0;overflow:hidden">
-<div id="hint">Наведи камеру на маркер Hiro (найди в поиске «Hiro marker AR.js»)</div>
-<a-scene embedded arjs="sourceType: webcam; debugUIEnabled: false; detectionMode: mono_and_matrix; matrixCodeType: 3x3;" vr-mode-ui="enabled: false" renderer="logarithmicDepthBuffer: true; alpha: true">
+<body>
+<script>window.AR_MODE=new URLSearchParams(location.search).has('ar');</script>
+
+<!-- ===== РЕЖИМ 3D ===== -->
+<div id="viewer3d">
+<div id="tip">Крути пальцем или мышкой · щипок / колесо — зум</div>
+<div id="ui">
+  <button data-v="all" class="on">Всё</button>
+  <button data-v="house">Ананас</button>
+  <button data-v="pori">Пори</button>
+  <button id="spin" class="on">Вращение</button>
+  <button id="dl">Скачать .glb</button>
+  <button id="arbtn" onclick="location.search='?ar'">📷 AR</button>
+</div>
+</div>
+<script type="module">
+if(!window.AR_MODE){
+const THREE=await import('three');
+const {OrbitControls}=await import('three/addons/controls/OrbitControls.js');
+const {GLTFExporter}=await import('three/addons/exporters/GLTFExporter.js');
+
+
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;
+document.body.appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,0.1,100);
+camera.position.set(0,1.6,5);
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.target.set(0,0.9,0);controls.enableDamping=true;controls.autoRotate=true;controls.autoRotateSpeed=1.5;
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x335577,1.2));
+const sun=new THREE.DirectionalLight(0xffffff,1.6);sun.position.set(3,6,4);sun.castShadow=true;scene.add(sun);
+
+const M=c=>new THREE.MeshStandardMaterial({color:c,roughness:0.6});
+function add(parent,geo,color,pos=[0,0,0],rot=[0,0,0],scl=[1,1,1]){
+  const m=new THREE.Mesh(geo,M(color));m.position.set(...pos);m.rotation.set(...rot);m.scale.set(...scl);
+  m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
+
+// песок
+const sand=add(scene,new THREE.CylinderGeometry(3,3,0.1,48),0xf1d9a0,[0,-0.05,0]);sand.name='sand';
+
+// ===== АНАНАС-ДОМ =====
+const house=new THREE.Group();house.name='PineappleHouse';house.position.x=-1.1;scene.add(house);
+add(house,new THREE.SphereGeometry(0.6,32,24),0xf7a531,[0,0.85,0],[0,0,0],[1,1.4,1]);
+// узор-чешуйки
+for(let r=0;r<5;r++)for(let i=0;i<10;i++){
+  const a=i/10*Math.PI*2+(r%2)*0.31, y=0.35+r*0.23, k=Math.sqrt(1-((y-0.85)/0.84)**2)*0.6;
+  add(house,new THREE.SphereGeometry(0.05,8,6),0xc0700c,[Math.sin(a)*k,y,Math.cos(a)*k],[0,0,0],[1,1,0.4]).lookAt(0,y,0);
+}
+// дверь сбоку, окно-иллюминатор
+add(house,new THREE.CylinderGeometry(0.15,0.15,0.05,24),0x5a8f3c,[0,0.3,0.58],[Math.PI/2,0,0],[1,1,1.6]);
+add(house,new THREE.TorusGeometry(0.11,0.025,10,24),0x9aa7b0,[0.22,1.05,0.5],[0,0.4,0]);
+add(house,new THREE.CircleGeometry(0.1,24),0xbfeaff,[0.22,1.05,0.5],[0,0.4,0]);
+// листья
+for(let i=0;i<7;i++){const a=i/7*Math.PI*2;
+  const leaf=add(house,new THREE.ConeGeometry(0.08,0.6,6),i%2?0x2f9e44:0x51cf66,[Math.sin(a)*0.1,1.95,Math.cos(a)*0.1]);
+  leaf.rotation.set(Math.cos(a)*0.45,0,-Math.sin(a)*0.45);}
+add(house,new THREE.ConeGeometry(0.09,0.75,6),0x2b8a3e,[0,2.05,0]);
+
+// ===== ПОРИ (оригинальный персонаж: коралловая губка) =====
+const pori=new THREE.Group();pori.name='Pori';pori.position.x=1.0;scene.add(pori);
+const body=add(pori,new THREE.SphereGeometry(0.5,32,24),0xff7f6e,[0,0.95,0],[0,0,0],[1,1.15,0.85]);
+// поры
+[[-.25,1.25,.38],[.3,1.3,.34],[-.35,.8,.33],[.33,.75,.35],[0,.62,.42],[.05,1.38,.36],[-.42,1.05,.2],[.42,1.05,.2]].forEach(p=>
+  add(pori,new THREE.SphereGeometry(0.045,10,8),0xc9483a,p,[0,0,0],[1,1,0.5]));
+// глаза
+for(const s of[-1,1]){
+  add(pori,new THREE.SphereGeometry(0.13,20,16),0xffffff,[s*0.15,1.08,0.37]);
+  add(pori,new THREE.SphereGeometry(0.06,16,12),0x2b2d42,[s*0.15,1.08,0.48]);
+  add(pori,new THREE.SphereGeometry(0.02,8,6),0xffffff,[s*0.13,1.11,0.535]);
+}
+// улыбка
+add(pori,new THREE.TorusGeometry(0.1,0.018,8,20,Math.PI),0x6b1f2a,[0,0.88,0.42],[0,0,Math.PI]);
+// шапка-бандана
+add(pori,new THREE.SphereGeometry(0.4,24,12,0,Math.PI*2,0,Math.PI/2),0x3a86ff,[0,1.43,0],[0,0,0],[1,0.55,0.9]);
+add(pori,new THREE.SphereGeometry(0.07,12,10),0xffffff,[0,1.65,0]);
+// руки (одна машет)
+const armL=add(pori,new THREE.CapsuleGeometry(0.05,0.3,4,8),0xff7f6e,[-0.52,0.9,0],[0,0,-0.6]);
+const armR=new THREE.Group();armR.position.set(0.45,1.0,0);pori.add(armR);
+add(armR,new THREE.CapsuleGeometry(0.05,0.3,4,8),0xff7f6e,[0.12,0.15,0],[0,0,-0.7]);
+// ноги и кеды
+for(const s of[-1,1]){
+  add(pori,new THREE.CapsuleGeometry(0.06,0.2,4,8),0xff7f6e,[s*0.17,0.28,0]);
+  add(pori,new THREE.SphereGeometry(0.11,16,10),0x06d6a0,[s*0.17,0.08,0.05],[0,0,0],[1,0.6,1.5]);
+}
+
+// ===== UI =====
+const groups={house,pori};
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('[data-v]').forEach(x=>x.classList.toggle('on',x===b));
+  const v=b.dataset.v;
+  house.visible=v!=='pori';pori.visible=v!=='house';
+  house.position.x=v==='house'?0:-1.1;pori.position.x=v==='pori'?0:1.0;
+});
+const spin=document.getElementById('spin');
+spin.onclick=()=>{controls.autoRotate=!controls.autoRotate;spin.classList.toggle('on',controls.autoRotate)};
+document.getElementById('dl').onclick=()=>{
+  sand.visible=false;
+  new GLTFExporter().parse(scene,glb=>{
+    sand.visible=true;
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([glb],{type:'model/gltf-binary'}));
+    a.download='ananas_pori.glb';a.click();
+  },e=>alert(e),{binary:true,onlyVisible:true});
+};
+
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+const clock=new THREE.Clock();
+renderer.setAnimationLoop(()=>{
+  const t=clock.getElapsedTime();
+  armR.rotation.z=Math.sin(t*4)*0.5;
+  body.scale.y=1.15+Math.sin(t*2)*0.03;
+  controls.update();renderer.render(scene,camera);
+});
+window.__ready=true;
+
+}
+</script>
+
+<!-- ===== РЕЖИМ AR ===== -->
+<template id="artpl">
+<div id="hint">Наведи камеру на маркер Hiro</div>
+<button id="back" onclick="location.search=''">✕ 3D</button>
+<a-scene embedded arjs="sourceType: webcam; debugUIEnabled: false;" vr-mode-ui="enabled: false" renderer="logarithmicDepthBuffer: true; alpha: true">
   <a-marker preset="hiro">
 
     <!-- ===== АНАНАС (дом) ===== -->
@@ -59,5 +190,17 @@
   </a-marker>
   <a-entity camera></a-entity>
 </a-scene>
+</template>
+<script>
+if(window.AR_MODE){
+  document.getElementById('viewer3d').remove();
+  document.body.style.background='#000';
+  const load=src=>new Promise((ok,err)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=err;document.head.appendChild(s);});
+  load('https://aframe.io/releases/1.4.2/aframe.min.js')
+    .then(()=>load('https://raw.githack.com/AR-js-org/AR.js/3.4.5/aframe/build/aframe-ar.js'))
+    .then(()=>document.body.appendChild(document.getElementById('artpl').content.cloneNode(true)))
+    .catch(()=>alert('Не удалось загрузить AR-библиотеки, проверь интернет'));
+}
+</script>
 </body>
 </html>
